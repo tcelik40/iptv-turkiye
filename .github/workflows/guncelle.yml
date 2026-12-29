@@ -1,0 +1,43 @@
+name: IPTV Listesini Otomatik Guncelle
+
+on:
+  schedule:
+    # Her 3 saatte bir otomatik calisir (bilgisayariniz kapali olsa bile)
+    - cron: "15 */3 * * *"
+  workflow_dispatch: # GitHub Actions sekmesinden tek tikla manuel baslatma
+  push:
+    paths:
+      - "liste_guncelle.py"
+      - ".github/workflows/guncelle.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  update-playlist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Canli token ve yayinlari guncelle
+        run: python liste_guncelle.py
+
+      - name: Yeni M3U dosyalarini kaydet ve yayinla
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add turkiye_ulusal_ozet.m3u turkiye_iptv.m3u
+          if git diff --staged --quiet; then
+            echo "Degisiklik yok."
+          else
+            git commit -m "chore: IPTV listesi otomatik guncellendi ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
