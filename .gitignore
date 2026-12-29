@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+raw_tr.m3u
+tr_meta.json
